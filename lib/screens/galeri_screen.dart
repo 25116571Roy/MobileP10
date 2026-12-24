@@ -135,6 +135,14 @@ class GaleriScreen extends StatelessWidget {
               },
             ),
             ListTile(
+              leading: const Icon(Icons.edit),
+              title: const Text('Ubah Judul'),
+              onTap: () {
+                Navigator.of(sheetContext).pop();
+                _tampilkanDialogUbahJudul(context, foto);
+              },
+            ),
+            ListTile(
               leading: const Icon(Icons.delete),
               title: const Text('Hapus Foto'),
               onTap: () async {
@@ -234,5 +242,84 @@ class GaleriScreen extends StatelessWidget {
       ),
     );
     if (buka ?? false) await bukaPengaturanAplikasi();
+  }
+
+  Future<void> _tampilkanDialogUbahJudul(
+    BuildContext context,
+    FotoDokumentasi foto,
+  ) async {
+    final judulBaru = await showDialog<String>(
+      context: context,
+      builder: (_) => _DialogUbahJudul(judulAwal: foto.judul),
+    );
+    if (judulBaru != null && context.mounted) {
+      context.read<DokumentasiProvider>().ubahJudul(foto.id, judulBaru);
+    }
+  }
+}
+
+class _DialogUbahJudul extends StatefulWidget {
+  const _DialogUbahJudul({required this.judulAwal});
+
+  final String judulAwal;
+
+  @override
+  State<_DialogUbahJudul> createState() => _DialogUbahJudulState();
+}
+
+class _DialogUbahJudulState extends State<_DialogUbahJudul> {
+  final _formKey = GlobalKey<FormState>();
+  late final TextEditingController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = TextEditingController(text: widget.judulAwal);
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _simpan() {
+    if (_formKey.currentState!.validate()) {
+      Navigator.of(context).pop(_controller.text.trim());
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('Ubah Judul'),
+      content: Form(
+        key: _formKey,
+        child: TextFormField(
+          controller: _controller,
+          autofocus: true,
+          decoration: const InputDecoration(
+            labelText: 'Judul foto',
+          ),
+          validator: (value) {
+            if (value == null || value.trim().isEmpty) {
+              return 'Judul tidak boleh kosong';
+            }
+            return null;
+          },
+          onFieldSubmitted: (_) => _simpan(),
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('Batal'),
+        ),
+        TextButton(
+          onPressed: _simpan,
+          child: const Text('Simpan'),
+        ),
+      ],
+    );
   }
 }
