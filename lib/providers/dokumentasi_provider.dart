@@ -46,6 +46,11 @@ class DokumentasiProvider extends ChangeNotifier {
     }
   }
 
+  void tambahFoto(FotoDokumentasi foto) {
+    _daftarFoto.insert(0, foto);
+    notifyListeners();
+  }
+
   /// Menghapus foto dengan [id] tertentu dari galeri.
   void hapusFoto(String id) {
     _daftarFoto.removeWhere((foto) => foto.id == id);
